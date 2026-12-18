@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mapa mental das bases · SENAI Goiás</title>
+<style>
+:root{--azul:#164194;--forte:#0c2c6b;--ink:#1c2740;--mut:#5d6b84;--linha:#d9e1ef;--suave:#f1f5fb;--bg:#f6f8fc;
+--mun:#164194;--cnpj:#0aa5c2;--raiz:#7c5cd6;--uni:#f08a5d;--setor:#5fae4a;--reg:#d6247f}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 "Segoe UI",system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif}
+header{background:var(--azul);color:#fff;padding:18px 28px;display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+header h1{margin:0;font-size:21px;letter-spacing:.01em}
+header p{margin:2px 0 0;opacity:.85;font-size:13.5px;max-width:760px}
+header .bar{width:6px;align-self:stretch;background:#0aa5c2;border-radius:3px}
+main{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:20px;padding:20px 28px 40px;max-width:1500px;margin:auto}
+@media(max-width:1060px){main{grid-template-columns:1fr;padding:14px}}
+.card{background:#fff;border:1px solid var(--linha);border-radius:16px}
+.mapwrap{padding:14px 14px 8px}
+.keys{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 6px}
+.keys b{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--azul);margin-right:2px}
+.kc{font:600 12.5px/1 inherit;border:1.5px solid var(--c);color:var(--c);background:#fff;border-radius:999px;padding:7px 12px;cursor:pointer;display:inline-flex;gap:6px;align-items:center}
+.kc i{width:9px;height:9px;border-radius:50%;background:var(--c)}
+.kc:hover{background:var(--suave)}
+.kc[aria-pressed=true]{background:var(--c);color:#fff}.kc[aria-pressed=true] i{background:#fff}
+.hint{color:var(--mut);font-size:12.5px;margin:4px 2px 0}
+svg{width:100%;height:auto;display:block}
+.node{cursor:pointer;outline:none}
+.node rect.bx{fill:#fff;stroke:#c8d3e6;stroke-width:1.6;transition:all .15s}
+.node:hover rect.bx,.node:focus-visible rect.bx{stroke:var(--azul);stroke-width:2.4}
+.node.sel rect.bx{fill:#eaf0fb;stroke:var(--azul);stroke-width:3}
+.node.dim rect.bx{fill:#f4f6fa;stroke:#e1e7f1}.node.dim text{opacity:.38}.node.dim circle{opacity:.35}
+.node text.t{font:700 14.5px "Segoe UI",system-ui,sans-serif;fill:#164194}
+.node text.s{font:500 11.5px "Segoe UI",system-ui,sans-serif;fill:#5d6b84}
+.spoke{stroke:#cbd5e8;stroke-width:1.6;fill:none}
+.kspoke{stroke-width:3.4;fill:none;stroke-linecap:round}
+.hub{fill:var(--azul);transition:fill .2s}
+.hub-t{font:700 15px "Segoe UI",system-ui,sans-serif;fill:#fff;text-anchor:middle}
+.hub-s{font:500 11px "Segoe UI",system-ui,sans-serif;fill:#dfe8fb;text-anchor:middle}
+.tabs{display:flex;border-bottom:1px solid var(--linha);padding:6px 8px 0;gap:2px;overflow-x:auto}
+.tab{font:600 13px/1 inherit;color:var(--mut);background:none;border:0;border-bottom:3px solid transparent;padding:11px 10px;cursor:pointer;white-space:nowrap}
+.tab[aria-selected=true]{color:var(--azul);border-color:#f08a5d}
+.pane{padding:16px 18px 20px}
+.pane h2{margin:0 0 2px;font-size:19px;color:var(--azul)}
+.pane h3{margin:18px 0 8px;font-size:11.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--azul)}
+.sub{color:var(--mut);font-size:13.5px;margin:0}
+.vol{display:inline-block;background:var(--suave);border-radius:8px;padding:4px 9px;font-size:12.5px;font-weight:600;margin:8px 6px 0 0}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+td{padding:7px 4px;border-top:1px solid var(--linha);vertical-align:top}
+td:first-child{font-weight:600;width:46%}
+.chip{display:inline-block;font:700 10.5px/1 inherit;color:#fff;background:var(--c);border-radius:999px;padding:4px 8px;margin:0 3px 2px 0;cursor:pointer;border:0}
+.link{display:block;width:100%;text-align:left;background:var(--suave);border:1px solid var(--linha);border-radius:10px;padding:9px 11px;margin:0 0 7px;cursor:pointer;font:inherit;color:inherit}
+.link:hover{border-color:var(--azul)}
+.link b{color:var(--azul)}
+.link small{display:block;color:var(--mut);font-size:12.5px}
+ul.tree,ul.tree ul{list-style:none;margin:0;padding-left:18px;border-left:2px solid var(--linha)}
+ul.tree{padding-left:0;border:0;margin-bottom:12px}
+ul.tree li{margin:5px 0;font-size:13.5px}
+ul.tree li>span.n{font-weight:700}
+ul.tree li em{font-style:normal;color:var(--mut);font-size:12.5px}
+.k{color:#fff;border-radius:6px;padding:1px 6px;font-size:11px;font-weight:700;margin-left:4px}
+.flow td:first-child{width:30%}
+.rule{border-left:4px solid var(--azul);padding:4px 0 4px 11px;margin:0 0 11px}
+.rule b{display:block}
+.rule span{color:var(--mut);font-size:13.5px}
+</style>
+</head>
+<body>
+<header>
+  <div class="bar"></div>
+  <div>
+    <h1>Mapa mental das bases · Mapa de abrangência SENAI Goiás</h1>
+    <p>Sete bases alimentam o aplicativo. Escolha uma base para ver campos, hierarquias e volumes, ou uma chave de ligação para ver quais bases conversam entre si.</p>
+  </div>
+</header>
+<main>
+  <section class="card mapwrap">
+    <div class="keys" id="keys"><b>Chaves de ligação</b></div>
+    <svg id="map" viewBox="0 0 1000 740" role="group" aria-label="Mapa mental das bases"></svg>
+    <p class="hint" id="hint">Clique numa chave para destacar as bases que a usam. Clique numa base para abrir o detalhe.</p>
+  </section>
+  <aside class="card">
+    <div class="tabs" role="tablist" id="tabs">
+      <button class="tab" role="tab" data-t="base" aria-selected="true">Base</button>
+      <button class="tab" role="tab" data-t="chaves" aria-selected="false">Chaves</button>
+      <button class="tab" role="tab" data-t="hier" aria-selected="false">Hierarquias</button>
+      <button class="tab" role="tab" data-t="app" aria-selected="false">No aplicativo</button>
+      <button class="tab" role="tab" data-t="regras" aria-selected="false">Regras</button>
+    </div>
+    <div class="pane" id="pane"></div>
+  </aside>
+</main>
+<script>
+(function(){
+var K={
+ mun:{n:"Município",c:"#164194",d:"Código IBGE de 7 dígitos. Onde só há o nome (cidade na planilha 100+, prefeituras nas vendas), o município é achado pelo nome, sem acentos."},
+ cnpj:{n:"CNPJ (14 dígitos)",c:"#0aa5c2",d:"Estabelecimento. Liga cada venda ao cadastro de indústrias, com zeros à esquerda preservados."},
+ raiz:{n:"CNPJ raiz (8 dígitos)",c:"#7c5cd6",d:"Empresa, somando matriz e filiais. É a chave entre vendas, cadastro, 100+ e aprendizagem."},
+ uni:{n:"Unidade",c:"#f08a5d",d:"Unidade SENAI/SESI. Liga abrangência, competências, a unidade executora das vendas e as matrículas."},
+ setor:{n:"Setor (CNAE)",c:"#5fae4a",d:"Divisão da CNAE convertida no setor da matriz de competências."},
+ reg:{n:"Região de abrangência",c:"#d6247f",d:"Uma das 16 regiões de atendimento. Agrupa municípios e unidades."}
+};
+var B=[
+ {id:"abr",x:150,y:170,t:"Abrangência SENAI",s:"municípios por região",arq:"Planilha de abrangência → meta.json",vol:["246 municípios","16 regiões","unidades"],
+  campos:[["Município","mun","Cada município pertence a uma única região"],["Região de abrangência","reg","Define cor, cartões e filtro"],["Unidade atendente","uni","Ex.: Roberto Mange, Catalão, Ítalo Bologna"]],
+  uso:"Define o mapa: quem atende cada município. A Região Metropolitana reúne 43 municípios e Unidigital/Unidades Móveis, 26."},
+ {id:"ibge",x:500,y:70,t:"IBGE",s:"Censo, PIB, CEMPRE",arq:"SIDRA → municipios.json, setores.json",vol:["246 municípios","7,06 mi hab.","CEMPRE 2024"],
+  campos:[["Código do município","mun","Chave de 7 dígitos"],["População (Censo 2022, estimativa 2026)",null,"Cartão de perfil"],["PIB 2023 e valor adicionado",null,"Agro, indústria, administração, serviços"],["Unidades locais, pessoal ocupado, salário",null,"Por grupo de valor adicionado (tabela 9510)"],["Empresas (Cadastro Central 2024)",null,"Contexto do município"]],
+  uso:"Dá o perfil estatístico de cada município e de cada seleção. O gráfico de composição do valor adicionado abre unidades locais, pessoal e salário médio por setor."},
+ {id:"ind",x:850,y:170,t:"Indústrias de Goiás",s:"cadastro estadual",arq:"Base_Indústrias_Goias.xlsx → industrias.json, prospect.json",vol:["58.334 CNPJs","por município","por setor e porte"],
+  campos:[["CNPJ","cnpj","Estabelecimento; a raiz é derivada dos 8 primeiros dígitos"],["Razão social",null,"Nome da empresa"],["CNPJ raiz (derivado)","raiz","8 primeiros dígitos: casa vendas feitas por outra filial"],["Município","mun","Onde a indústria está"],["Segmento (CNAE divisão)","setor","Vira setor da matriz de competências"],["Porte",null,"Micro, pequeno, médio/grande"],["Matriz ou filial",null,"A matriz é usada quando a venda casa pela raiz"]],
+  uso:"Denominador de cobertura e penetração. Indústrias sem nenhum atendimento são os leads; a lista de prospecção vem daqui."},
+ {id:"comp",x:125,y:420,t:"Matriz de competências",s:"regras por unidade",arq:"Matriz_de_Competências_-_SENAI.pptx → competencias.json",vol:["unidades × setores","4 classificações"],
+  campos:[["Unidade","uni","Quem tem a competência"],["Competência técnica",null,"Ex.: Mineração, Metalmecânica"],["Setor atendido","setor","Casa com o setor do cadastro"],["Região da unidade","reg","Onde a competência vale"]],
+  uso:"Classifica cada indústria por região e setor: atendimento direto, em rede, lacuna de competência ou a validar. Define a prioridade de prospecção."},
+ {id:"vendas",x:330,y:660,t:"Vendas SESI/SENAI",s:"2025 e 2026",arq:"Vendas_SESI_SENAI.csv → atend.json",vol:["17.304 linhas","4.501 CNPJs","R$ 476,0 mi"],
+  campos:[["CNPJ","cnpj","14 dígitos"],["CNPJ raiz","raiz","Igual aos 8 primeiros dígitos do CNPJ"],["Razão social",null,"Nome do cliente"],["Entidade e ano de venda",null,"SENAI ou SESI; 2025 ou 2026"],["Área de venda",null,"Área de atendimento"],["Unidade executora","uni","Onde a venda é entregue"],["Grupo de produto e valor",null,"Principais produtos"]],
+  uso:"Gera atendidas, valor vendido, ticket médio, principais clientes e produtos. O grupo do cliente (B2B, Governo, Sistema S) vem da razão social."},
+ {id:"top",x:880,y:420,t:"100+ contribuintes",s:"vendas × contribuição",arq:"Vendas_x_Contribuição_-_100_.xlsx → top100.json",vol:["100 empresas","78 com venda","22 sem venda"],
+  campos:[["CNPJ raiz","raiz","Chave do cruzamento"],["Razão social e CNAE","setor","CNAE de 2 dígitos"],["Cidade da empresa","mun","Todas casam com municípios do IBGE"],["Unidade de abrangência","uni","Unidade responsável"],["Contribuição SENAI, SESI, base de cálculo",null,"Tamanho da bolha"],["Funcionários e status de venda",null,"Com venda ou sem venda"]],
+  uso:"Mostra as 100 maiores contribuintes no mapa, com e sem venda e com e sem aprendizagem. Uma empresa com dois CNPJs raiz nas vendas (Saneamento de Goiás) é somada, como na planilha."},
+ {id:"apr",x:670,y:660,t:"Aprendizagem",s:"matrículas 2025 e 2026",arq:"Aprendizagem.xlsx → aprend.json",vol:["20.319 linhas","80.947 matrículas","341 empresas"],
+  campos:[["CNPJ raiz","raiz","Casa com o 100+: 56 das 100 empresas"],["Empresa e cidade","mun","Cidade da empresa"],["Unidade","uni","Unidade que forma"],["Curso e modalidade",null,"Presencial ou EAD"],["Situação da matrícula",null,"Ativo, concluído, desistência, retido, outras"],["Ano e data da matrícula",null,"2025 ou 2026"]],
+  uso:"Separa os contribuintes com e sem aprendizagem e cruza com vendas: onde há aprendizagem sem venda é oportunidade de venda, e o inverso é oportunidade de aprendizagem."}
+];
+var NW=206,NH=76,CX=500,CY=390;
+var svg=document.getElementById("map"),NS="http://www.w3.org/2000/svg",selB=null,selK=null,tab="base";
+function el(n,a,p){var e=document.createElementNS(NS,n);for(var k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e}
+// teclas
+var kb=document.getElementById("keys");
+Object.keys(K).forEach(function(k){var b=document.createElement("button");b.className="kc";b.style.setProperty("--c",K[k].c);b.dataset.k=k;b.setAttribute("aria-pressed","false");b.innerHTML="<i></i>"+K[k].n;b.onclick=function(){pickK(selK===k?null:k)};kb.appendChild(b)});
+var gS=el("g",{},svg),gK=el("g",{},svg),gH=el("g",{},svg),gN=el("g",{},svg),nodes={};
+B.forEach(function(b){el("path",{d:"M"+CX+" "+CY+" L"+b.x+" "+b.y,"class":"spoke"},gS)});
+var hub=el("circle",{cx:CX,cy:CY,r:84,"class":"hub"},gH);
+var ht=el("text",{x:CX,y:CY-4,"class":"hub-t"},gH),hs=el("text",{x:CX,y:CY+14,"class":"hub-s"},gH);
+function setHub(t1,t2,col){ht.textContent="";hs.textContent="";var parts=t1.split("|");ht.setAttribute("y",CY-(parts.length>1?10:4));parts.forEach(function(p,i){var ts=el("tspan",{x:CX,dy:i?"1.15em":0},ht);ts.textContent=p});hs.setAttribute("y",CY+(parts.length>1?24:14));hs.textContent=t2;hub.style.fill=col||"#164194"}
+setHub("Mapa de|abrangência","SENAI Goiás");
+B.forEach(function(b){
+  var g=el("g",{"class":"node",tabindex:0,role:"button","aria-label":b.t+": "+b.s,transform:"translate("+(b.x-NW/2)+","+(b.y-NH/2)+")"},gN);
+  el("rect",{"class":"bx",width:NW,height:NH,rx:14},g);
+  el("text",{"class":"t",x:14,y:26},g).textContent=b.t;
+  el("text",{"class":"s",x:14,y:44},g).textContent=b.s;
+  var ks={};b.campos.forEach(function(c){if(c[1])ks[c[1]]=1});var i=0;
+  Object.keys(ks).forEach(function(k){el("circle",{cx:20+i*17,cy:61,r:5.5,fill:K[k].c},g);i++});
+  g.onclick=function(){pickB(b.id)};g.onkeydown=function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();pickB(b.id)}};
+  nodes[b.id]=g;
+});
+function hasK(b,k){return b.campos.some(function(c){return c[1]===k})}
+function pickK(k){
+  selK=k;gK.innerHTML="";
+  document.querySelectorAll(".kc").forEach(function(e){e.setAttribute("aria-pressed",e.dataset.k===k?"true":"false")});
+  B.forEach(function(b){nodes[b.id].classList.toggle("dim",!!k&&!hasK(b,k))});
+  if(k){
+    B.forEach(function(b){if(hasK(b,k)){
+      var dx=b.x-CX,dy=b.y-CY,d=Math.hypot(dx,dy),sx=CX+dx/d*84,sy=CY+dy/d*84,ex=b.x,ey=b.y;
+      // termina na borda da caixa
+      var sc=Math.min((NW/2)/Math.abs(dx||1e-6),(NH/2)/Math.abs(dy||1e-6));ex=b.x-dx*Math.min(1,sc)*1.0;ey=b.y-dy*Math.min(1,sc)*1.0;
+      el("path",{d:"M"+sx+" "+sy+" L"+ex+" "+ey,"class":"kspoke",stroke:K[k].c},gK)}});
+    var n=B.filter(function(b){return hasK(b,k)}).length;
+    setHub(K[k].n.replace(" (","|("),n+" de "+B.length+" bases",K[k].c);
+    document.getElementById("hint").textContent=K[k].d;
+    tab="chaves";
+  }else{setHub("Mapa de|abrangência","SENAI Goiás");document.getElementById("hint").textContent="Clique numa chave para destacar as bases que a usam. Clique numa base para abrir o detalhe.";B.forEach(function(b){nodes[b.id].classList.remove("dim")})}
+  render()
+}
+function pickB(id){selB=id;Object.keys(nodes).forEach(function(k){nodes[k].classList.toggle("sel",k===id)});tab="base";render()}
+document.getElementById("tabs").onclick=function(e){var t=e.target.closest(".tab");if(!t)return;tab=t.dataset.t;render()};
+function chipHtml(k){return '<button type="button" class="chip" style="--c:'+K[k].c+'" data-k="'+k+'">'+K[k].n+'</button>'}
+function render(){
+  document.querySelectorAll(".tab").forEach(function(t){t.setAttribute("aria-selected",t.dataset.t===tab?"true":"false")});
+  var p=document.getElementById("pane"),h="";
+  if(tab==="base"){
+    var b=B.filter(function(x){return x.id===selB})[0];
+    if(!b)h='<h2>Escolha uma base</h2><p class="sub">Clique em qualquer caixa do mapa para ver arquivo de origem, volume, campos e com quem ela se liga.</p>'+B.map(function(x){return '<button type="button" class="link" data-b="'+x.id+'"><b>'+x.t+'</b><small>'+x.s+' · '+x.vol[0]+'</small></button>'}).join("");
+    else{
+      h='<h2>'+b.t+'</h2><p class="sub">'+b.arq+'</p>'+b.vol.map(function(v){return '<span class="vol">'+v+'</span>'}).join("");
+      h+='<h3>Campos</h3><table>'+b.campos.map(function(c){return '<tr><td>'+c[0]+(c[1]?'<br>'+chipHtml(c[1]):'')+'</td><td>'+c[2]+'</td></tr>'}).join("")+'</table>';
+      h+='<h3>Como o aplicativo usa</h3><p class="sub" style="color:var(--ink)">'+b.uso+'</p>';
+      h+='<h3>Conversa com</h3>';
+      var ks=[];b.campos.forEach(function(c){if(c[1]&&ks.indexOf(c[1])<0)ks.push(c[1])});
+      ks.forEach(function(k){var o=B.filter(function(x){return x.id!==b.id&&hasK(x,k)});
+        h+='<button type="button" class="link" data-k="'+k+'"><b style="color:'+K[k].c+'">'+K[k].n+'</b><small>'+o.map(function(x){return x.t}).join(", ")+'</small></button>'});
+    }
+  }else if(tab==="chaves"){
+    h='<h2>Chaves de ligação</h2><p class="sub">São os campos que permitem cruzar uma base com a outra.</p>';
+    Object.keys(K).forEach(function(k){var o=B.filter(function(x){return hasK(x,k)});
+      h+='<button type="button" class="link" data-k="'+k+'" style="border-left:5px solid '+K[k].c+'"><b style="color:'+K[k].c+'">'+K[k].n+'</b><small>'+K[k].d+'</small><small style="color:var(--ink);margin-top:4px">'+o.map(function(x){return x.t}).join(" · ")+'</small></button>'});
+  }else if(tab==="hier"){
+    function ks(k){return '<span class="k" style="background:'+K[k].c+'">'+K[k].n.split(" (")[0]+'</span>'}
+    h='<h2>Hierarquias</h2><p class="sub">Do mais geral ao mais detalhado em cada base.</p>';
+    h+='<h3>Território</h3><ul class="tree"><li><span class="n">Goiás</span><ul><li><span class="n">Região de abrangência</span> '+ks("reg")+' <em>16</em><ul><li><span class="n">Município</span> '+ks("mun")+' <em>246</em><ul><li><span class="n">Estabelecimento</span> '+ks("cnpj")+' <em>58.334 no cadastro</em></li></ul></li></ul></li></ul></li></ul>';
+    h+='<h3>Atendimento</h3><ul class="tree"><li><span class="n">Unidade</span> '+ks("uni")+'<ul><li><span class="n">Região(ões) que atende</span> '+ks("reg")+'</li><li><span class="n">Competência técnica</span><ul><li><span class="n">Setor atendido</span> '+ks("setor")+'</li></ul></li></ul></li></ul>';
+    h+='<h3>Empresa</h3><ul class="tree"><li><span class="n">Empresa (CNPJ raiz)</span> '+ks("raiz")+'<ul><li><span class="n">Matriz e filiais</span> '+ks("cnpj")+'<ul><li><span class="n">Cliente nas vendas</span><ul><li><span class="n">Linha de venda</span> <em>entidade, ano, área, unidade, produto, valor</em></li></ul></li></ul></li><li><span class="n">Matrícula na aprendizagem</span> <em>curso, modalidade, unidade, situação, ano</em></li></ul></li></ul>';
+    h+='<h3>Grupo de clientes</h3><ul class="tree"><li><span class="n">B2B</span> <em>indústrias e empresas</em></li><li><span class="n">Governo</span> <em>prefeituras, secretarias, órgãos públicos</em></li><li><span class="n">Sistema S</span> <em>SESI, SENAI, IEL, Sebrae</em></li></ul>';
+  }else if(tab==="app"){
+    h='<h2>No aplicativo</h2><p class="sub">Quais bases alimentam cada aba.</p><table class="flow">'+[
+     ["Perfil","Abrangência, IBGE"],["Indústrias (Oportunidades)","Abrangência, Indústrias, Vendas, Competências"],["Competências","Matriz de competências, Indústrias, Abrangência"],["100+","100+ contribuintes, Vendas, Aprendizagem, Abrangência"],["Prospecção","Indústrias, Competências, Vendas"],["Mapa (bolhas)","Todas, conforme a aba e os filtros"]].map(function(r){return '<tr><td>'+r[0]+'</td><td>'+r[1]+'</td></tr>'}).join("")+'</table>';
+    h+='<h3>Filtros que atravessam as bases</h3><p class="sub" style="color:var(--ink)">Região e município (território), unidade, entidade e ano (vendas), área de atendimento, grupo de clientes, produto, régua de relacionamento, aprendizagem (curso, formato, situação) e status de venda.</p>';
+  }else{
+    h='<h2>Regras de cruzamento</h2><p class="sub">Como o aplicativo trata o que não casa de primeira.</p>';
+    [["Onde cada venda aparece no mapa","Pelo CNPJ no cadastro; senão pelo CNPJ raiz (matriz); senão pela cidade da planilha 100+; senão pelo município na razão social (prefeituras e fundos); órgãos estaduais em Goiânia; o restante na sede da unidade executora. Assim o total fecha em R$ 476,0 mi."],
+     ["Cobertura e penetração","Cobertura é a parcela de municípios com atendimento. Penetração é atendidas ÷ cadastradas. Vendas fora do cadastro entram só no valor."],
+     ["Cobertura das unidades de Goiânia","Ítalo Bologna, Fatesg, Jd. Colorado e Paulo Vargas dividem a Região Metropolitana: usam os 43 municípios dela."],
+     ["Classificação por competência","Região × setor resulta em atendimento direto, em rede, lacuna ou a validar."],
+     ["Régua de relacionamento","Novos (só 2026), recorrentes (2025 e 2026), ex-clientes (2025 sem 2026) e leads (cadastradas sem atendimento)."],
+     ["100+ com e sem venda","Soma as vendas por CNPJ raiz, incluindo raízes alternativas da mesma razão social."],
+     ["Aprendizagem × vendas","Quatro quadrantes: com aprendizagem e com venda, com aprendizagem e sem venda, sem aprendizagem e com venda, sem nenhum dos dois."]].forEach(function(r){h+='<div class="rule"><b>'+r[0]+'</b><span>'+r[1]+'</span></div>'});
+  }
+  p.innerHTML=h;
+  p.querySelectorAll("[data-k]").forEach(function(e){e.onclick=function(){pickK(e.dataset.k)}});
+  p.querySelectorAll("[data-b]").forEach(function(e){e.onclick=function(){pickB(e.dataset.b)}});
+}
+render();
+})();
+</script>
+</body>
+</html>
